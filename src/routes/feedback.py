@@ -3,7 +3,7 @@
 import logging
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src.models.quiz import QuizQuestion
 from src.services.feedback_engine import get_feedback_engine
@@ -22,6 +22,19 @@ class GenerateFeedbackRequest(BaseModel):
     correct_answers: list[int] = Field(..., description="Correct answer indices")
     score: float | None = Field(default=None, description="Score percentage (0-100)")
     topic: str = Field(default="", description="Quiz topic for context")
+
+    @model_validator(mode="after")
+    def validate_answer_lengths(self) -> "GenerateFeedbackRequest":
+        """Ensure questions, user_answers, and correct_answers have equal lengths."""
+        q_len = len(self.questions)
+        u_len = len(self.user_answers)
+        c_len = len(self.correct_answers)
+        if not (q_len == u_len == c_len):
+            raise ValueError(
+                f"Mismatched lengths: questions ({q_len}), user_answers ({u_len}), "
+                f"and correct_answers ({c_len}) must all have the same length"
+            )
+        return self
 
 
 class FeedbackResponse(BaseModel):
