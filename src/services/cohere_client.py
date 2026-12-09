@@ -91,14 +91,20 @@ class CohereClient:
             temperature=temperature,
         )
 
-        # Strip markdown code fences
+        # Strip markdown code fences (handles both multiline and single-line fences)
         cleaned = raw.strip()
         if cleaned.startswith("```"):
-            # Remove opening fence (possibly with language tag)
-            first_newline = cleaned.index("\n")
-            cleaned = cleaned[first_newline + 1 :]
+            newline_idx = cleaned.find("\n")
+            if newline_idx != -1:
+                cleaned = cleaned[newline_idx + 1 :]
+            else:
+                cleaned = cleaned[3:].lstrip()
+                if cleaned.startswith("json") and (
+                    len(cleaned) == 4 or cleaned[4].isspace() or cleaned[4] in "{["
+                ):
+                    cleaned = cleaned[4:].lstrip()
         if cleaned.endswith("```"):
-            cleaned = cleaned[: -3]
+            cleaned = cleaned[:-3]
         cleaned = cleaned.strip()
 
         try:
