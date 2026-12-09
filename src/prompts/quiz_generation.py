@@ -1,3 +1,5 @@
+from src.prompts.sanitize import sanitize_prompt_input
+
 """Prompt templates for quiz generation."""
 
 
@@ -18,6 +20,7 @@ def build_quiz_prompt(
     Returns:
         Formatted prompt string.
     """
+    safe_topic = sanitize_prompt_input(topic, max_length=200)
     context_section = ""
     if context_chunks:
         joined = "\n---\n".join(context_chunks)
@@ -29,7 +32,7 @@ REFERENCE MATERIAL (base questions on this):
 </reference>
 """
 
-    return f"""Generate {num_questions} multiple-choice quiz questions about "{topic}"
+    return f"""Generate {num_questions} multiple-choice quiz questions about "<user_input>{safe_topic}</user_input>"
 at {difficulty} difficulty.{context_section}
 
 Requirements:
@@ -60,11 +63,14 @@ def build_question_from_content_prompt(
     num_questions: int,
 ) -> str:
     """Build a prompt for generating questions from specific content."""
+    safe_content = sanitize_prompt_input(content, max_length=4000, allow_newlines=True)
     return f"""Based on the following content, generate {num_questions} multiple-choice
 questions at {difficulty} difficulty.
 
 CONTENT:
-{content}
+<user_input>
+{safe_content}
+</user_input>
 
 Respond with a JSON object:
 {{

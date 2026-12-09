@@ -1,6 +1,7 @@
 """Prompt templates for quiz feedback generation."""
 
 from src.models.quiz import QuizQuestion
+from src.prompts.sanitize import sanitize_prompt_input
 
 
 def build_feedback_prompt(
@@ -36,7 +37,8 @@ def build_feedback_prompt(
         )
 
     questions_text = "\n\n".join(question_lines)
-    topic_line = f"Topic: {topic}\n" if topic else ""
+    safe_topic = sanitize_prompt_input(topic, max_length=200)
+    topic_line = f"Topic: <user_input>{safe_topic}</user_input>\n" if safe_topic else ""
 
     return f"""Analyze this quiz performance and provide detailed, constructive feedback.
 
