@@ -1,6 +1,7 @@
 """Quiz generation service using Cohere."""
 
 import logging
+import threading
 import uuid
 
 from src.knowledge.vectorstore import get_vectorstore
@@ -118,11 +119,14 @@ class QuizGenerator:
 
 # Module-level singleton
 _generator: QuizGenerator | None = None
+_generator_lock = threading.Lock()
 
 
 def get_quiz_generator() -> QuizGenerator:
-    """Get or create the QuizGenerator singleton."""
+    """Get or create the QuizGenerator singleton (thread-safe)."""
     global _generator
     if _generator is None:
-        _generator = QuizGenerator()
+        with _generator_lock:
+            if _generator is None:
+                _generator = QuizGenerator()
     return _generator
