@@ -95,7 +95,7 @@ class FeedbackEngine:
         )
         return feedback
 
-    async def quick_feedback(
+    def quick_feedback(
         self,
         question: QuizQuestion,
         user_answer: int,
