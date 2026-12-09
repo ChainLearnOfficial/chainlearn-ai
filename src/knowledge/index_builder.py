@@ -5,6 +5,7 @@ and populates the vector store.
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import logging
 import time
 from pathlib import Path
@@ -85,6 +86,13 @@ def build_index_sync(
 ) -> VectorStore:
     """Synchronous wrapper for build_index().
 
-    Convenient for scripts and CLI usage.
+    Convenient for scripts and CLI usage. Safe to call both when no event loop
+    is active and from within an already-running event loop.
     """
-    return asyncio.run(build_index(source_dir, output_path))
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(build_index(source_dir, output_path))
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, build_index(source_dir, output_path)).result()
