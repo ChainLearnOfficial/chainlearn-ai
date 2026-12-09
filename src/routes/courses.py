@@ -2,7 +2,9 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from src.middleware.rate_limit import enforce_rate_limit
 
 from src.models.course import Course, GenerateCourseRequest
 from src.services.generation import get_generation_service
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/generate-course", tags=["courses"])
 
 
-@router.post("", response_model=Course)
+@router.post("", dependencies=[Depends(enforce_rate_limit)], response_model=Course)
 async def generate_course(request: GenerateCourseRequest) -> Course:
     """Generate a course on a given topic.
 

@@ -2,7 +2,9 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from src.middleware.rate_limit import enforce_rate_limit
 
 from src.models.quiz import GenerateQuizRequest, Quiz
 from src.services.quiz_generator import get_quiz_generator
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/generate-quiz", tags=["quizzes"])
 
 
-@router.post("", response_model=Quiz)
+@router.post("", dependencies=[Depends(enforce_rate_limit)], response_model=Quiz)
 async def generate_quiz(request: GenerateQuizRequest) -> Quiz:
     """Generate a quiz on a given topic or module.
 
