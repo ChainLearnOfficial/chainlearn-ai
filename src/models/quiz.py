@@ -1,6 +1,6 @@
 """Quiz-related Pydantic models."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class QuizQuestion(BaseModel):
@@ -10,6 +10,16 @@ class QuizQuestion(BaseModel):
     options: list[str] = Field(..., min_length=2, max_length=6, description="Answer choices")
     correct_index: int = Field(..., ge=0, description="Index of the correct option")
     explanation: str = Field(default="", description="Why the correct answer is right")
+
+    @model_validator(mode="after")
+    def validate_correct_index_in_range(self) -> "QuizQuestion":
+        """Ensure correct_index points to a valid option index."""
+        if self.correct_index >= len(self.options):
+            raise ValueError(
+                f"correct_index ({self.correct_index}) must be less than "
+                f"len(options) ({len(self.options)})"
+            )
+        return self
 
 
 class Quiz(BaseModel):
