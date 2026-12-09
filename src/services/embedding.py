@@ -1,6 +1,7 @@
 """Embedding service for generating and querying vector embeddings."""
 
 import logging
+import threading
 
 from src.services.cohere_client import get_cohere_client
 
@@ -56,11 +57,14 @@ class EmbeddingService:
 
 # Module-level singleton
 _service: EmbeddingService | None = None
+_service_lock = threading.Lock()
 
 
 def get_embedding_service() -> EmbeddingService:
-    """Get or create the EmbeddingService singleton."""
+    """Get or create the EmbeddingService singleton (thread-safe)."""
     global _service
     if _service is None:
-        _service = EmbeddingService()
+        with _service_lock:
+            if _service is None:
+                _service = EmbeddingService()
     return _service

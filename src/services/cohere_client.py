@@ -6,6 +6,7 @@ handling retries, errors, and response parsing.
 
 import json
 import logging
+import threading
 from typing import Any
 
 import cohere
@@ -145,11 +146,14 @@ class CohereClient:
 
 # Module-level singleton (lazy initialization)
 _client: CohereClient | None = None
+_client_lock = threading.Lock()
 
 
 def get_cohere_client() -> CohereClient:
-    """Get or create the CohereClient singleton."""
+    """Get or create the CohereClient singleton (thread-safe)."""
     global _client
     if _client is None:
-        _client = CohereClient()
+        with _client_lock:
+            if _client is None:
+                _client = CohereClient()
     return _client

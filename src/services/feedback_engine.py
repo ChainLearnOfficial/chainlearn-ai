@@ -1,6 +1,7 @@
 """Intelligent feedback engine for quiz results."""
 
 import logging
+import threading
 
 from src.models.quiz import QuizQuestion
 from src.prompts.feedback import build_feedback_prompt
@@ -126,11 +127,14 @@ class FeedbackEngine:
 
 # Module-level singleton
 _engine: FeedbackEngine | None = None
+_engine_lock = threading.Lock()
 
 
 def get_feedback_engine() -> FeedbackEngine:
-    """Get or create the FeedbackEngine singleton."""
+    """Get or create the FeedbackEngine singleton (thread-safe)."""
     global _engine
     if _engine is None:
-        _engine = FeedbackEngine()
+        with _engine_lock:
+            if _engine is None:
+                _engine = FeedbackEngine()
     return _engine

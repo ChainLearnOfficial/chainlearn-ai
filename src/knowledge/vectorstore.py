@@ -6,6 +6,7 @@ Supports cosine similarity search and persistence to/from JSON.
 
 import json
 import logging
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -159,22 +160,24 @@ class VectorStore:
 
 # Module-level singleton
 _store: VectorStore | None = None
+_store_lock = threading.Lock()
 
 
 def get_vectorstore() -> VectorStore:
-    """Get or create the VectorStore singleton.
-
-    Automatically loads from disk on first access if the index file exists.
-    """
+    """Get or create the global VectorStore singleton (thread-safe)."""
     global _store
     if _store is None:
-        _store = VectorStore()
-        _store.load()
+        with _store_lock:
+            if _store is None:
+                store = VectorStore()
+                store.load()
+                _store = store
     return _store
 
 
 def reset_vectorstore() -> VectorStore:
-    """Create a fresh VectorStore (useful for testing)."""
+    """Reset the global VectorStore singleton (useful for testing)."""
     global _store
-    _store = VectorStore()
-    return _store
+    with _store_lock:
+        _store = VectorStore()
+        return _store

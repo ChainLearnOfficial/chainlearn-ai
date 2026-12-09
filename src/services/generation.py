@@ -1,6 +1,7 @@
 """Text generation service using Cohere's command model."""
 
 import logging
+import threading
 
 from src.knowledge.vectorstore import get_vectorstore
 from src.models.course import Course, CourseModule, GenerateCourseRequest
@@ -123,11 +124,14 @@ class GenerationService:
 
 # Module-level singleton
 _service: GenerationService | None = None
+_service_lock = threading.Lock()
 
 
 def get_generation_service() -> GenerationService:
-    """Get or create the GenerationService singleton."""
+    """Get or create the GenerationService singleton (thread-safe)."""
     global _service
     if _service is None:
-        _service = GenerationService()
+        with _service_lock:
+            if _service is None:
+                _service = GenerationService()
     return _service
