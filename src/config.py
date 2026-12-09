@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     default_max_tokens: int = 2048
     default_temperature: float = 0.7
 
+    # Rate limiting
+    rate_limit_requests: int = 10
+    rate_limit_window_seconds: int = 60
+
     # CORS
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 

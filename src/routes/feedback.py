@@ -2,7 +2,9 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from src.middleware.rate_limit import enforce_rate_limit
 from pydantic import BaseModel, Field
 
 from src.models.quiz import QuizQuestion
@@ -32,7 +34,7 @@ class FeedbackResponse(BaseModel):
     recommendations: list[str] = Field(default_factory=list, description="Study recommendations")
 
 
-@router.post("", response_model=FeedbackResponse)
+@router.post("", dependencies=[Depends(enforce_rate_limit)], response_model=FeedbackResponse)
 async def generate_feedback(request: GenerateFeedbackRequest) -> FeedbackResponse:
     """Generate personalized feedback for a quiz attempt.
 
