@@ -52,22 +52,19 @@ class TestQuickFeedback:
             explanation="DeFi stands for Decentralized Finance.",
         )
 
-    @pytest.mark.asyncio
-    async def test_correct_answer_feedback(self, engine, sample_question):
-        feedback = await engine.quick_feedback(sample_question, user_answer=1)
+    def test_correct_answer_feedback(self, engine, sample_question):
+        feedback = engine.quick_feedback(sample_question, user_answer=1)
         assert "Correct" in feedback
         assert "Decentralized Finance" in feedback
 
-    @pytest.mark.asyncio
-    async def test_wrong_answer_feedback(self, engine, sample_question):
-        feedback = await engine.quick_feedback(sample_question, user_answer=0)
+    def test_wrong_answer_feedback(self, engine, sample_question):
+        feedback = engine.quick_feedback(sample_question, user_answer=0)
         assert "Incorrect" in feedback
         assert "bank" in feedback  # User's wrong choice
         assert "Decentralized Finance" in feedback  # Correct answer
 
-    @pytest.mark.asyncio
-    async def test_out_of_range_answer(self, engine, sample_question):
-        feedback = await engine.quick_feedback(sample_question, user_answer=99)
+    def test_out_of_range_answer(self, engine, sample_question):
+        feedback = engine.quick_feedback(sample_question, user_answer=99)
         assert "Incorrect" in feedback
         assert "N/A" in feedback
 
